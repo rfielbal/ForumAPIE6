@@ -25,10 +25,18 @@ use Symfony\Component\Validator\Constraints as Assert;
     paginationItemsPerPage: 10,
     operations: [
         new GetCollection(normalizationContext: ['groups' => 'user:list']),
-        new Post(processor: UserStateProcessor::class, denormalizationContext: ['groups' => ['user:write']]),
+        new Post(
+            processor: UserStateProcessor::class,
+            normalizationContext: ['groups' => ['user:item']],
+            denormalizationContext: ['groups' => ['user:write']],
+        ),
         new Get(normalizationContext: ['groups' => 'user:item']),
         new Put(),
-        new Patch(security: "is_granted('ROLE_ADMIN') or object == user"),
+        new Patch(
+            security: "is_granted('ROLE_ADMIN') or object == user",
+            normalizationContext: ['groups' => ['user:item']],
+            denormalizationContext: ['groups' => ['user:profile']],
+        ),
         new Delete(),
     ],
 )]
@@ -44,7 +52,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
-    #[Groups(['user:item', 'user:write'])]
+    #[Groups(['user:item', 'user:write', 'user:profile'])]
     #[Assert\NotBlank(message: "L'email est obligatoire.")]
     #[Assert\Email(message: "L'email n'est pas valide.")]
     private ?string $email = null;
@@ -68,7 +76,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     #[ORM\Column(length: 30)]
-    #[Groups(['user:list', 'user:item', 'message:list', 'message:item', 'user:write'])]
+    #[Groups(['user:list', 'user:item', 'message:list', 'message:item', 'user:write', 'user:profile'])]
     #[Assert\NotBlank(message: "Le nom est obligatoire.")]
     #[Assert\Regex(
         pattern: "/^[a-zA-ZÀ-ÿ '-]+$/u",
@@ -77,7 +85,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $nom = null;
 
     #[ORM\Column(length: 30)]
-    #[Groups(['user:list', 'user:item', 'message:list', 'message:item', 'user:write'])]
+    #[Groups(['user:list', 'user:item', 'message:list', 'message:item', 'user:write', 'user:profile'])]
     #[Assert\NotBlank(message: "Le prénom est obligatoire.")]
     #[Assert\Regex(
         pattern: "/^[a-zA-ZÀ-ÿ '-]+$/u",
